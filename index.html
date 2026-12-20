@@ -999,11 +999,20 @@ A911228</div>
         var el = makeCardEl(c, { extraClass: isUnlocked ? "" : "locked" });
         if (isUnlocked && isJeongmi) {
           el.style.cursor = "pointer";
-          el.style.boxShadow = "0 0 0 2px #c8a24b, 0 4px 10px rgba(200,162,75,0.35)";
-          el.title = "눌러서 족자 펼치기";
-          el.addEventListener("click", function() {
+          el.style.boxShadow = "0 0 0 2.5px #c8a24b, 0 4px 12px rgba(200,162,75,0.42)";
+          el.setAttribute("role", "button");
+          el.setAttribute("aria-label", "정미 족자 펼치기");
+          var badge = document.createElement("span");
+          badge.textContent = "✦ 족자";
+          badge.style.cssText = "position:absolute;top:-6px;right:-4px;background:#b13028;color:#fff;font-size:9px;font-weight:800;padding:1px 4px;border-radius:999px;pointer-events:none;z-index:2;";
+          el.style.position = "relative";
+          el.style.overflow = "visible";
+          el.appendChild(badge);
+          el.addEventListener("click", function(ev) {
+            ev.stopPropagation();
             document.getElementById("dex-modal").classList.remove("open");
-            document.getElementById("egg-modal").classList.add("open");
+            var egg = document.getElementById("egg-modal");
+            egg.classList.add("open");
             playReadyChime();
           });
         }
