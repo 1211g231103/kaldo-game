@@ -840,17 +840,33 @@
     src.start();
   }
 
-  function playDraw() { playNoiseSnap(0.06, 2200, 0.13); playTone(520, 0.055, "sine", 0.035, 0, 680); }
-  function playDiscard() { playNoiseSnap(0.05, 1100, 0.15); playTone(260, 0.07, "triangle", 0.055, 0, 170); }
-  function playReadyChime() { playTone(784, 0.12, "sine", 0.055, 0); playTone(1046, 0.18, "sine", 0.06, 0.08); }
+  function playDraw() {
+    // 뽀짝한 물방울 팝 ("뾰잉~")
+    playTone(523.25, 0.085, "sine", 0.065, 0, 783.99);
+    playTone(1046.5, 0.06, "sine", 0.025, 0.03, 1174.66);
+  }
+  function playDiscard() {
+    // 말랑한 마림바 톡 ("톡!")
+    playTone(659.25, 0.08, "sine", 0.06, 0, 440);
+  }
+  function playReadyChime() {
+    // 파스텔 오르골 반짝 ("띠리링~")
+    playTone(880, 0.14, "sine", 0.045, 0);
+    playTone(1174.66, 0.16, "sine", 0.05, 0.065);
+    playTone(1567.98, 0.24, "sine", 0.045, 0.13);
+  }
   function playWinFanfare() {
-    [523.25, 659.25, 783.99, 1046.5].forEach(function(f, i) {
-      playTone(f, i === 3 ? 0.42 : 0.15, "triangle", 0.075, i * 0.09);
+    // 귀여운 파스텔 오르골 팡파르 ("따라라라란~")
+    var notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+    notes.forEach(function(f, i) {
+      playTone(f, i === notes.length - 1 ? 0.45 : 0.16, "sine", i === notes.length - 1 ? 0.065 : 0.055, i * 0.075);
+      playTone(f * 2, 0.12, "sine", 0.015, i * 0.075);
     });
   }
   function playLoseTone() {
-    playTone(392, 0.18, "sine", 0.05, 0, 349.23);
-    playTone(293.66, 0.34, "sine", 0.05, 0.16, 261.63);
+    // 부드럽고 귀여운 아쉬움 ("뾰롱…")
+    playTone(493.88, 0.14, "sine", 0.045, 0, 440);
+    playTone(392.00, 0.22, "sine", 0.045, 0.13, 329.63);
   }
   function syncSfxBtn() {
     var b = document.getElementById("btn-sfx");
