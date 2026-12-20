@@ -374,6 +374,46 @@
     gap: 6px;
   }
 
+  .dex-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    margin: 6px 0 12px;
+  }
+  .dex-sec-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink);
+    margin: 10px 0 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .dex-grid .kcard { cursor: default; }
+  .dex-grid .kcard.locked {
+    filter: grayscale(1);
+    opacity: 0.34;
+  }
+  .rank-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .win-new-note {
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--accent);
+    margin: 2px 0 8px;
+  }
+
   .modal-bg {
     position: fixed; inset: 0;
     background: rgba(0,0,0,0.5);
@@ -484,11 +524,24 @@
   <div class="log-strip" id="log-strip">더미나 직전 버린 패를 눌러 가져오세요.</div>
 
   <div class="stats-bar" id="stats-bar">
-    <span>테스트 <b id="st-total">0</b>판 · 내 승률 <b id="st-win">0%</b></span>
-    <span style="display:flex;align-items:center;gap:6px;">
-      <span>계절승 <b id="st-season">0</b> · 동물승 <b id="st-animal">0</b></span>
-      <button type="button" class="pill-btn" id="btn-sim" style="padding:3px 8px;font-size:10.5px;">100판 테스트</button>
+    <span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <span class="rank-pill" id="rank-pill">평민</span>
+      <span><b id="st-total">0</b>판 · 승률 <b id="st-win">0%</b> · <b id="st-streak">0</b>연승</span>
     </span>
+    <span style="display:flex;align-items:center;gap:5px;">
+      <button type="button" class="pill-btn" id="btn-dex" style="padding:3px 8px;font-size:10.5px;">도감 <b id="st-dex">0</b>/60</button>
+      <button type="button" class="pill-btn" id="btn-sim" style="padding:3px 8px;font-size:10.5px;">100판</button>
+    </span>
+  </div>
+</div>
+
+<!-- Dex (Collection) Modal -->
+<div class="modal-bg" id="dex-modal">
+  <div class="modal">
+    <h2>📖 60장 카드 도감</h2>
+    <p id="dex-sub" style="text-align:center;">승리할 때 손패 7장이 도감에 열려요.</p>
+    <div id="dex-body"></div>
+    <button type="button" class="modal-btn" id="btn-close-dex">닫기</button>
   </div>
 </div>
 
@@ -508,6 +561,7 @@
   <div class="modal">
     <h2 id="win-title">🎉 승리!</h2>
     <p id="win-desc" style="text-align:center;"></p>
+    <div class="win-new-note" id="win-new-note"></div>
     <div class="win-hand" id="win-hand"></div>
     <button type="button" class="modal-btn" id="btn-again">한 판 더</button>
     <button type="button" class="modal-btn sec" id="btn-close-win">닫기</button>
@@ -659,15 +713,35 @@
     return Math.max(sScore, aScore) + bonus + Math.min(sScore, aScore) * 0.25;
   }
 
+  function getRank(wins) {
+    if (wins >= 25) return "황제";
+    if (wins >= 12) return "정승";
+    if (wins >= 6) return "사대부";
+    if (wins >= 3) return "선비";
+    return "평민";
+  }
+
+  function loadDex() {
+    try {
+      var raw = JSON.parse(localStorage.getItem("kaldo:dex") || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch (e) { return []; }
+  }
+  function saveDex(arr) {
+    try { localStorage.setItem("kaldo:dex", JSON.stringify(arr)); } catch (e) {}
+  }
+
   function loadStats() {
     try {
       return {
         total: Number(localStorage.getItem("kaldo:total") || 0),
         wins: Number(localStorage.getItem("kaldo:wins") || 0),
         season: Number(localStorage.getItem("kaldo:season") || 0),
-        animal: Number(localStorage.getItem("kaldo:animal") || 0)
+        animal: Number(localStorage.getItem("kaldo:animal") || 0),
+        streak: Number(localStorage.getItem("kaldo:streak") || 0),
+        bestStreak: Number(localStorage.getItem("kaldo:bestStreak") || 0)
       };
-    } catch (e) { return { total: 0, wins: 0, season: 0, animal: 0 }; }
+    } catch (e) { return { total: 0, wins: 0, season: 0, animal: 0, streak: 0, bestStreak: 0 }; }
   }
   function saveStats(st) {
     try {
@@ -675,14 +749,47 @@
       localStorage.setItem("kaldo:wins", String(st.wins));
       localStorage.setItem("kaldo:season", String(st.season));
       localStorage.setItem("kaldo:animal", String(st.animal));
+      localStorage.setItem("kaldo:streak", String(st.streak));
+      localStorage.setItem("kaldo:bestStreak", String(st.bestStreak));
     } catch (e) {}
   }
   function renderStats() {
     var st = loadStats();
+    var dex = loadDex();
+    document.getElementById("rank-pill").textContent = getRank(st.wins);
     document.getElementById("st-total").textContent = st.total;
     document.getElementById("st-win").textContent = st.total ? Math.round((st.wins / st.total) * 100) + "%" : "0%";
-    document.getElementById("st-season").textContent = st.season;
-    document.getElementById("st-animal").textContent = st.animal;
+    document.getElementById("st-streak").textContent = st.streak;
+    document.getElementById("st-dex").textContent = dex.length;
+  }
+
+  function openDex() {
+    var all = buildDeck();
+    var unlocked = {};
+    loadDex().forEach(function(id) { unlocked[id] = true; });
+    var count = Object.keys(unlocked).length;
+    document.getElementById("dex-sub").textContent = "수집 " + count + "/60 · 승리 시 손패 7장 해금";
+
+    var body = document.getElementById("dex-body");
+    body.innerHTML = "";
+    var order = ["spring", "summer", "autumn", "winter", "all"];
+    order.forEach(function(sk) {
+      var list = all.filter(function(c) { return c.season === sk; });
+      var got = list.filter(function(c) { return unlocked[c.id]; }).length;
+      var title = document.createElement("div");
+      title.className = "dex-sec-title";
+      title.innerHTML = "<span>" + (sk === "all" ? "사계절 (황금 곤룡포)" : SEASON_NAME[sk]) + "</span><span>" + got + "/" + list.length + "</span>";
+      body.appendChild(title);
+
+      var grid = document.createElement("div");
+      grid.className = "dex-grid";
+      list.forEach(function(c) {
+        var el = makeCardEl(c, { extraClass: unlocked[c.id] ? "" : "locked" });
+        grid.appendChild(el);
+      });
+      body.appendChild(grid);
+    });
+    document.getElementById("dex-modal").classList.add("open");
   }
 
   var state = {
@@ -862,8 +969,28 @@
     state.phase = "over";
     clearTimeout(state.aiTimer);
     var st = loadStats();
+    var oldRank = getRank(st.wins);
+    var newlyUnlocked = 0;
     st.total += 1;
-    if (winnerIdx === 0) st.wins += 1;
+    if (winnerIdx === 0) {
+      st.wins += 1;
+      st.streak += 1;
+      if (st.streak > st.bestStreak) st.bestStreak = st.streak;
+      var dex = loadDex();
+      var set = {};
+      dex.forEach(function(id) { set[id] = true; });
+      state.hands[0].forEach(function(c) {
+        if (!set[c.id]) {
+          set[c.id] = true;
+          dex.push(c.id);
+          newlyUnlocked++;
+        }
+      });
+      saveDex(dex);
+    } else {
+      st.streak = 0;
+    }
+    var newRank = getRank(st.wins);
     if (winInfo.type === "season") st.season += 1;
     if (winInfo.type === "animal") st.animal += 1;
     saveStats(st);
@@ -872,6 +999,11 @@
 
     document.getElementById("win-title").textContent = winnerIdx === 0 ? "🎉 승리했어요!" : state.names[winnerIdx] + " 승리";
     document.getElementById("win-desc").textContent = winInfo.label + " · " + state.round + "턴 만에 완성";
+    var note = [];
+    if (winnerIdx === 0 && newlyUnlocked > 0) note.push("도감 +" + newlyUnlocked + "장 해금!");
+    if (winnerIdx === 0 && newRank !== oldRank) note.push("등급 상승: " + oldRank + " → " + newRank);
+    if (winnerIdx === 0 && st.streak >= 2) note.push(st.streak + "연승 중!");
+    document.getElementById("win-new-note").textContent = note.join(" · ");
     var wh = document.getElementById("win-hand");
     wh.innerHTML = "";
     sortHand(state.hands[winnerIdx]).forEach(function(c) {
@@ -1095,6 +1227,10 @@
     document.getElementById("sim-modal").classList.add("open");
   }
 
+  document.getElementById("btn-dex").addEventListener("click", openDex);
+  document.getElementById("btn-close-dex").addEventListener("click", function() {
+    document.getElementById("dex-modal").classList.remove("open");
+  });
   document.getElementById("btn-sim").addEventListener("click", function() { runSim(100); });
   document.getElementById("btn-sim-rerun").addEventListener("click", function() { runSim(100); });
   document.getElementById("btn-close-sim").addEventListener("click", function() {
