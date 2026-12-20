@@ -994,7 +994,19 @@ A911228</div>
       var grid = document.createElement("div");
       grid.className = "dex-grid";
       list.forEach(function(c) {
-        var el = makeCardEl(c, { extraClass: unlocked[c.id] ? "" : "locked" });
+        var isUnlocked = !!unlocked[c.id];
+        var isJeongmi = (c.season === "summer" && c.animal === "sheep");
+        var el = makeCardEl(c, { extraClass: isUnlocked ? "" : "locked" });
+        if (isUnlocked && isJeongmi) {
+          el.style.cursor = "pointer";
+          el.style.boxShadow = "0 0 0 2px #c8a24b, 0 4px 10px rgba(200,162,75,0.35)";
+          el.title = "눌러서 족자 펼치기";
+          el.addEventListener("click", function() {
+            document.getElementById("dex-modal").classList.remove("open");
+            document.getElementById("egg-modal").classList.add("open");
+            playReadyChime();
+          });
+        }
         grid.appendChild(el);
       });
       body.appendChild(grid);
