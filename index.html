@@ -491,6 +491,7 @@
         <button type="button" data-n="3">3인</button>
         <button type="button" data-n="4">4인</button>
       </div>
+      <button type="button" class="pill-btn active" id="btn-sfx" title="효과음 켜기/끄기">🔊</button>
       <button type="button" class="pill-btn" id="btn-rules">규칙</button>
       <button type="button" class="pill-btn accent" id="btn-new">새 게임</button>
     </div>
@@ -780,6 +781,84 @@
     document.getElementById("dex-modal").classList.add("open");
   }
 
+  /* ---------- sound effects (Web Audio API, zero external files) ---------- */
+  var sfxCtx = null;
+  var sfxOn = true;
+  try {
+    if (localStorage.getItem("kaldo:sfx") === "0") sfxOn = false;
+  } catch (e) {}
+
+  function ensureAudio() {
+    if (!sfxOn) return null;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      if (!sfxCtx) sfxCtx = new AC();
+      if (sfxCtx.state === "suspended") sfxCtx.resume();
+      return sfxCtx;
+    } catch (e) { return null; }
+  }
+
+  function playTone(freq, dur, type, vol, delay, endFreq) {
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var t0 = ctx.currentTime + (delay || 0);
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = type || "triangle";
+    osc.frequency.setValueAtTime(freq, t0);
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol || 0.08, t0 + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+  }
+
+  function playNoiseSnap(dur, freq, vol) {
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var size = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    var buf = ctx.createBuffer(1, size, ctx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < size; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (size * 0.25));
+    }
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    var filt = ctx.createBiquadFilter();
+    filt.type = "bandpass";
+    filt.frequency.value = freq || 1800;
+    filt.Q.value = 1.4;
+    var gain = ctx.createGain();
+    gain.gain.value = vol || 0.14;
+    src.connect(filt);
+    filt.connect(gain);
+    gain.connect(ctx.destination);
+    src.start();
+  }
+
+  function playDraw() { playNoiseSnap(0.06, 2200, 0.13); playTone(520, 0.055, "sine", 0.035, 0, 680); }
+  function playDiscard() { playNoiseSnap(0.05, 1100, 0.15); playTone(260, 0.07, "triangle", 0.055, 0, 170); }
+  function playReadyChime() { playTone(784, 0.12, "sine", 0.055, 0); playTone(1046, 0.18, "sine", 0.06, 0.08); }
+  function playWinFanfare() {
+    [523.25, 659.25, 783.99, 1046.5].forEach(function(f, i) {
+      playTone(f, i === 3 ? 0.42 : 0.15, "triangle", 0.075, i * 0.09);
+    });
+  }
+  function playLoseTone() {
+    playTone(392, 0.18, "sine", 0.05, 0, 349.23);
+    playTone(293.66, 0.34, "sine", 0.05, 0.16, 261.63);
+  }
+  function syncSfxBtn() {
+    var b = document.getElementById("btn-sfx");
+    if (!b) return;
+    b.textContent = sfxOn ? "🔊" : "🔇";
+    b.classList.toggle("active", sfxOn);
+  }
+
   var state = {
     playerCount: 2,
     deck: [],
@@ -931,6 +1010,9 @@
         wc.className = "pchip hot";
         wc.textContent = "1장 버리면 승리!";
         progEl.appendChild(wc);
+        if (!state._wasReady) { playReadyChime(); state._wasReady = true; }
+      } else {
+        state._wasReady = false;
       }
     }
 
@@ -982,6 +1064,7 @@
     saveStats(st);
     renderStats();
     render();
+    if (winnerIdx === 0) playWinFanfare(); else playLoseTone();
 
     document.getElementById("win-title").textContent = winnerIdx === 0 ? "🎉 승리했어요!" : state.names[winnerIdx] + " 승리";
     document.getElementById("win-desc").textContent = winInfo.label + " · " + state.round + "턴 만에 완성";
@@ -1005,6 +1088,7 @@
     state.hands[0].push(card);
     state.lastDrawnId = card.id;
     state.phase = "discard";
+    playDraw();
     setLog((source === "grave" ? "무덤에서 " : "더미에서 ") + card.seasonName + " " + card.animalName + "(" + card.ganji + ") 가져왔어요. 버릴 1장을 눌러 주세요.");
     render();
   }
@@ -1018,6 +1102,7 @@
     var out = h.splice(idx, 1)[0];
     state.grave.push(out);
     state.lastDrawnId = null;
+    playDiscard();
 
     var w = checkWin(h);
     if (w) { finishGame(0, w); return; }
@@ -1120,6 +1205,12 @@
   document.getElementById("btn-again").addEventListener("click", startGame);
   document.getElementById("btn-close-win").addEventListener("click", function() {
     document.getElementById("win-modal").classList.remove("open");
+  });
+  document.getElementById("btn-sfx").addEventListener("click", function() {
+    sfxOn = !sfxOn;
+    try { localStorage.setItem("kaldo:sfx", sfxOn ? "1" : "0"); } catch (e) {}
+    syncSfxBtn();
+    if (sfxOn) playDraw();
   });
   document.getElementById("btn-rules").addEventListener("click", function() {
     document.getElementById("rules-modal").classList.add("open");
@@ -1236,6 +1327,7 @@
     });
   });
 
+  syncSfxBtn();
   renderStats();
   startGame();
 })();
