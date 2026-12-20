@@ -710,9 +710,7 @@
 
     var img = document.createElement("img");
     img.className = "kcard-img";
-    img.src = card.season === "all"
-      ? ("images/" + card.animal + ".png")
-      : ("images/" + card.animal + "_" + card.season + ".png");
+    img.src = "images/" + card.animal + "_" + card.season + ".png?v=3";
     img.alt = card.seasonName + " " + card.animalName;
     el.appendChild(img);
 
