@@ -305,15 +305,15 @@
     letter-spacing: -0.3px;
   }
   .kcard-img {
-    width: 82%;
+    width: 90%;
     flex: 1 1 auto;
     min-height: 0;
     object-fit: contain;
-    mix-blend-mode: multiply;
+    background: #ffffff;
+    border-radius: 7px;
+    padding: 2px;
+    margin: 3px 0;
     pointer-events: none;
-  }
-  @media (prefers-color-scheme: dark) {
-    .kcard-img { filter: invert(0.92); mix-blend-mode: screen; }
   }
   .kcard-bot {
     font-size: 11px;
@@ -710,8 +710,10 @@
 
     var img = document.createElement("img");
     img.className = "kcard-img";
-    img.src = "images/" + card.animal + ".png";
-    img.alt = card.animalName;
+    img.src = card.season === "all"
+      ? ("images/" + card.animal + ".png")
+      : ("images/" + card.animal + "_" + card.season + ".png");
+    img.alt = card.seasonName + " " + card.animalName;
     el.appendChild(img);
 
     var bot = document.createElement("div");
