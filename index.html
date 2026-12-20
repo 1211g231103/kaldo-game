@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>찰나의 칼도방</title>
+<meta name="description" content="60갑자와 십이지신으로 즐기는 보드게임 찰나의 칼도방 웹 테스트판">
+<meta property="og:title" content="찰나의 칼도방">
+<meta property="og:description" content="계절 통일 6장 vs 동물 통일 4점! 60갑자 보드게임 무료 웹 테스트판">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎲</text></svg>">
+<style>
+  :root {
+    --bg: #f6f4ee;
+    --surface: #fffdf8;
+    --surface-2: #ede9de;
+    --ink: #22201c;
+    --muted: #6e685e;
+    --line: #ddd6c7;
+    --accent: #2f5d4b;
+    --spring: #ccecd6;
+    --spring-ink: #1e4d31;
+    --summer: #fbd5c2;
+    --summer-ink: #723217;
+    --all: #f8e7a6;
+    --all-ink: #5d4708;
+    --autumn: #efe2cf;
+    --autumn-ink: #5a3e20;
+    --winter: #cee2fa;
+    --winter-ink: #1e3f6b;
+    --gold: #c98a1c;
+    --win-bg: #26352d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171613;
+      --surface: #22201c;
+      --surface-2: #2c2924;
+      --ink: #f3efe6;
+      --muted: #a69f92;
+      --line: #3b3730;
+      --accent: #67b08f;
+      --spring: #2b4d37;
+      --spring-ink: #c8f0d4;
+      --summer: #5c3120;
+      --summer-ink: #ffd7c4;
+      --all: #544517;
+      --all-ink: #ffe99e;
+      --autumn: #47392b;
+      --autumn-ink: #f3e1c7;
+      --winter: #233b59;
+      --winter-ink: #c9e2ff;
+      --gold: #e0a63b;
+      --win-bg: #1e3026;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 10px 10px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 6px; margin-bottom: 8px;
+  }
+  h1 {
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 19px; margin: 0; white-space: nowrap;
+  }
+  .top-btns { display: flex; align-items: center; gap: 5px; }
+  .pill-btn {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pill-btn:active { transform: scale(0.95); }
+  .pill-btn.accent {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .seg {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px;
+  }
+  .seg button {
+    border: 0; background: transparent; color: var(--muted);
+    font: inherit; font-size: 11px; font-weight: 700;
+    padding: 3px 7px; border-radius: 999px; cursor: pointer;
+  }
+  .seg button.active {
+    background: var(--surface); color: var(--ink);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+
+  .opps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .opp {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 6px 8px;
+    font-size: 11.5px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 4px;
+  }
+  .opp.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .opp-name { font-weight: 700; white-space: nowrap; }
+  .opp-meta { color: var(--muted); font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+
+  .table-area {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .status {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 9px;
+    color: var(--ink);
+  }
+  .status span.sub {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .piles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    max-width: 280px;
+    margin: 0 auto;
+  }
+  .pile-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .pile-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .pile-card {
+    width: 100%;
+    max-width: 118px;
+    aspect-ratio: 5 / 7;
+    border-radius: 12px;
+    border: 2px solid var(--line);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    padding: 6px;
+    transition: transform 0.1s, box-shadow 0.15s;
+  }
+  .pile-card:active:not(:disabled) { transform: scale(0.96); }
+  .pile-card.pickable {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(47, 93, 75, 0.25), 0 4px 10px rgba(0,0,0,0.08);
+  }
+  .pile-card.deck-back {
+    background: repeating-linear-gradient(
+      45deg,
+      #2f4a3d, #2f4a3d 6px,
+      #395848 6px, #395848 12px
+    );
+    border-color: #24392f;
+    color: #fff;
+  }
+  .deck-num {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 20px;
+    font-weight: 800;
+    background: rgba(0,0,0,0.38);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .deck-sub {
+    font-size: 10.5px;
+    font-weight: 700;
+    margin-top: 6px;
+    opacity: 0.92;
+  }
+  .pile-card.empty-grave {
+    border-style: dashed;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: default;
+  }
+
+  .hand-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+    padding: 0 2px;
+  }
+  .progress-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-width: 0;
+  }
+  .pchip {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .pchip.hot {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .hand-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .kcard {
+    aspect-ratio: 5 / 7;
+    border-radius: 11px;
+    border: 1.5px solid rgba(0,0,0,0.12);
+    padding: 5px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+    transition: transform 0.1s, box-shadow 0.15s;
+    overflow: hidden;
+  }
+  .kcard.s-spring { background: var(--spring); color: var(--spring-ink); }
+  .kcard.s-summer { background: var(--summer); color: var(--summer-ink); }
+  .kcard.s-all { background: var(--all); color: var(--all-ink); }
+  .kcard.s-autumn { background: var(--autumn); color: var(--autumn-ink); border-color: rgba(138, 102, 60, 0.28); }
+  .kcard.s-winter { background: var(--winter); color: var(--winter-ink); }
+
+  .kcard.discard-ready {
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .kcard.just-drawn {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  .kcard:active { transform: scale(0.95); }
+
+  .kcard-top {
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+    letter-spacing: -0.3px;
+  }
+  .kcard-img {
+    width: 82%;
+    flex: 1 1 auto;
+    min-height: 0;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    .kcard-img { filter: invert(0.92); mix-blend-mode: screen; }
+  }
+  .kcard-bot {
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .badge-x2 {
+    position: absolute;
+    top: 3px; right: 3px;
+    background: var(--gold);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 900;
+    padding: 2px 4px;
+    border-radius: 999px;
+    line-height: 1;
+  }
+  .badge-new {
+    position: absolute;
+    top: 3px; left: 3px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 8.5px;
+    font-weight: 800;
+    padding: 2px 4px;
+    border-radius: 999px;
+    line-height: 1;
+  }
+
+  .stats-bar {
+    margin-top: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .stats-bar b { color: var(--ink); }
+
+  .log-strip {
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 6px 10px;
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 14px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px;
+    width: 100%;
+    max-width: 420px;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  .modal h2 {
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 20px;
+    margin: 0 0 8px;
+    text-align: center;
+  }
+  .modal p {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+    margin: 6px 0;
+  }
+  .win-hand {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    margin: 10px 0 12px;
+  }
+  .win-hand .kcard { cursor: default; }
+  .rule-box {
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    margin: 8px 0;
+  }
+  .modal-btn {
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 11px;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .modal-btn.sec {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1>🎲 찰나의 칼도방</h1>
+    <div class="top-btns">
+      <div class="seg" id="player-seg">
+        <button type="button" data-n="2" class="active">2인</button>
+        <button type="button" data-n="3">3인</button>
+        <button type="button" data-n="4">4인</button>
+      </div>
+      <button type="button" class="pill-btn" id="btn-rules">규칙</button>
+      <button type="button" class="pill-btn accent" id="btn-new">새 게임</button>
+    </div>
+  </div>
+
+  <div class="opps" id="opps"></div>
+
+  <div class="table-area">
+    <div class="status" id="status">게임 준비 중</div>
+    <div class="piles">
+      <div class="pile-slot">
+        <span class="pile-label">더미</span>
+        <button type="button" class="pile-card deck-back" id="btn-deck">
+          <span class="deck-num" id="deck-count">60</span>
+          <span class="deck-sub">가져오기</span>
+        </button>
+      </div>
+      <div class="pile-slot">
+        <span class="pile-label">무덤</span>
+        <div id="grave-slot" style="width:100%;display:flex;justify-content:center;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hand-head">
+    <div class="progress-chips" id="progress-chips"></div>
+    <button type="button" class="pill-btn" id="btn-sort">계절순</button>
+  </div>
+  <div class="hand-grid" id="hand-grid"></div>
+
+  <div class="log-strip" id="log-strip">더미나 직전 버린 패를 눌러 가져오세요.</div>
+
+  <div class="stats-bar" id="stats-bar">
+    <span>테스트 <b id="st-total">0</b>판 · 내 승률 <b id="st-win">0%</b></span>
+    <span style="display:flex;align-items:center;gap:6px;">
+      <span>계절승 <b id="st-season">0</b> · 동물승 <b id="st-animal">0</b></span>
+      <button type="button" class="pill-btn" id="btn-sim" style="padding:3px 8px;font-size:10.5px;">100판 테스트</button>
+    </span>
+  </div>
+</div>
+
+<!-- Simulation Modal -->
+<div class="modal-bg" id="sim-modal">
+  <div class="modal">
+    <h2>📊 100판 자동 시뮬레이션</h2>
+    <p id="sim-sub" style="text-align:center;">현재 인원수 기준으로 AI끼리 100판 돌린 결과예요.</p>
+    <div class="rule-box" id="sim-body" style="font-size:13px;"></div>
+    <button type="button" class="modal-btn" id="btn-sim-rerun">100판 다시 돌리기</button>
+    <button type="button" class="modal-btn sec" id="btn-close-sim">닫기</button>
+  </div>
+</div>
+
+<!-- Win Modal -->
+<div class="modal-bg" id="win-modal">
+  <div class="modal">
+    <h2 id="win-title">🎉 승리!</h2>
+    <p id="win-desc" style="text-align:center;"></p>
+    <div class="win-hand" id="win-hand"></div>
+    <button type="button" class="modal-btn" id="btn-again">한 판 더</button>
+    <button type="button" class="modal-btn sec" id="btn-close-win">닫기</button>
+  </div>
+</div>
+
+<!-- Rules Modal -->
+<div class="modal-bg" id="rules-modal">
+  <div class="modal">
+    <h2>📜 게임 규칙</h2>
+    <div class="rule-box">
+      <b>구성 (60장)</b><br>
+      띠 12종 × 5계절(봄·여름·사계절·가을·겨울) = 60갑자
+    </div>
+    <div class="rule-box">
+      <b>차례 진행</b><br>
+      1. <b>가져오기</b>: 더미 맨 위 1장 <i>또는</i> 바로 직전 플레이어가 무덤에 버린 1장<br>
+      2. <b>버리기</b>: 손패 8장 중 1장을 무덤에 앞면으로 버려 7장 유지
+    </div>
+    <div class="rule-box">
+      <b>승리 조건 (둘 중 먼저 완성)</b><br>
+      ① <b>계절 통일</b>: 같은 계절(봄·여름·가을·겨울) <b>6장</b><br>
+      ② <b>동물 통일</b>: 같은 동물 <b>4계절</b><br>
+      · <b>사계절</b> 카드는 아무 계절이나 대신할 수 있어요.<br>
+      · <b>기축(소) · 무진(용) · 기미(양) · 무술(개)</b> 4장은 <b>2장 역할(★×2)</b>!
+    </div>
+    <div class="rule-box">
+      <b>팁</b><br>
+      더미가 떨어지면 무덤을 섞어 다시 만들어요.
+    </div>
+    <button type="button" class="modal-btn" id="btn-close-rules">확인</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  var STEMS = [
+    { h: "갑", s: "spring", sn: "봄" },
+    { h: "을", s: "spring", sn: "봄" },
+    { h: "병", s: "summer", sn: "여름" },
+    { h: "정", s: "summer", sn: "여름" },
+    { h: "무", s: "all",    sn: "사계절" },
+    { h: "기", s: "all",    sn: "사계절" },
+    { h: "경", s: "autumn", sn: "가을" },
+    { h: "신", s: "autumn", sn: "가을" },
+    { h: "임", s: "winter", sn: "겨울" },
+    { h: "계", s: "winter", sn: "겨울" }
+  ];
+  var BRANCHES = [
+    { h: "자", a: "mouse",   n: "쥐" },
+    { h: "축", a: "ox",      n: "소" },
+    { h: "인", a: "tiger",   n: "호랑이" },
+    { h: "묘", a: "rabbit",  n: "토끼" },
+    { h: "진", a: "dragon",  n: "용" },
+    { h: "사", a: "snake",   n: "뱀" },
+    { h: "오", a: "horse",   n: "말" },
+    { h: "미", a: "sheep",   n: "양" },
+    { h: "신", a: "monkey",  n: "원숭이" },
+    { h: "유", a: "rooster", n: "닭" },
+    { h: "술", a: "dog",     n: "개" },
+    { h: "해", a: "pig",     n: "돼지" }
+  ];
+  var DOUBLE_WILD = { "기축": 1, "무진": 1, "기미": 1, "무술": 1 };
+  var SEASON_ORDER = { spring: 0, summer: 1, all: 2, autumn: 3, winter: 4 };
+  var SEASON_NAME = { spring: "봄", summer: "여름", all: "사계절", autumn: "가을", winter: "겨울" };
+  var ANIMAL_ORDER = {};
+  BRANCHES.forEach(function(b, i) { ANIMAL_ORDER[b.a] = i; });
+
+  function buildDeck() {
+    var deck = [];
+    for (var i = 0; i < 60; i++) {
+      var st = STEMS[i % 10];
+      var br = BRANCHES[i % 12];
+      var ganji = st.h + br.h;
+      deck.push({
+        id: i + 1,
+        ganji: ganji,
+        season: st.s,
+        seasonName: st.sn,
+        animal: br.a,
+        animalName: br.n,
+        isDouble: !!DOUBLE_WILD[ganji]
+      });
+    }
+    return deck;
+  }
+
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function checkWin(hand) {
+    // 1) 계절 통일: 6 cards of same season (봄/여름/가을/겨울)
+    var sCount = { spring: 0, summer: 0, autumn: 0, winter: 0 };
+    for (var i = 0; i < hand.length; i++) {
+      var s = hand[i].season;
+      if (sCount[s] !== undefined) sCount[s]++;
+    }
+    for (var sk in sCount) {
+      if (sCount[sk] >= 6) {
+        return { type: "season", label: "계절 통일 (" + SEASON_NAME[sk] + " " + sCount[sk] + "장)" };
+      }
+    }
+    // 2) 동물 통일: same animal 4 seasons (사계절 wild=1, 기축/무진/기미/무술=2)
+    var byA = {};
+    for (var j = 0; j < hand.length; j++) {
+      var c = hand[j];
+      if (!byA[c.animal]) byA[c.animal] = { name: c.animalName, count: 0 };
+      byA[c.animal].count += (c.season === "all" && c.isDouble) ? 2 : 1;
+    }
+    for (var ak in byA) {
+      if (byA[ak].count >= 4) {
+        return { type: "animal", label: "동물 통일 (" + byA[ak].name + " " + byA[ak].count + "점)" };
+      }
+    }
+    return null;
+  }
+
+  function bestProgress(hand) {
+    var sCount = { spring: 0, summer: 0, autumn: 0, winter: 0 };
+    var byA = {};
+    for (var i = 0; i < hand.length; i++) {
+      var c = hand[i];
+      if (sCount[c.season] !== undefined) sCount[c.season]++;
+      if (!byA[c.animal]) byA[c.animal] = { name: c.animalName, count: 0 };
+      byA[c.animal].count += (c.season === "all" && c.isDouble) ? 2 : 1;
+    }
+    var bestS = { k: "spring", v: 0 };
+    for (var sk in sCount) if (sCount[sk] > bestS.v) bestS = { k: sk, v: sCount[sk] };
+    var bestA = { name: "", v: 0 };
+    for (var ak in byA) if (byA[ak].count > bestA.v) bestA = { name: byA[ak].name, v: byA[ak].count };
+    return { bestS: bestS, bestA: bestA, sCount: sCount, byA: byA };
+  }
+
+  function scoreHand(hand) {
+    if (checkWin(hand)) return 10000;
+    var p = bestProgress(hand);
+    var sScore = p.bestS.v * 14;
+    var aScore = p.bestA.v * 20;
+    var bonus = 0;
+    for (var i = 0; i < hand.length; i++) {
+      if (hand[i].isDouble) bonus += 10;
+      else if (hand[i].season === "all") bonus += 4;
+    }
+    return Math.max(sScore, aScore) + bonus + Math.min(sScore, aScore) * 0.25;
+  }
+
+  function loadStats() {
+    try {
+      return {
+        total: Number(localStorage.getItem("kaldo:total") || 0),
+        wins: Number(localStorage.getItem("kaldo:wins") || 0),
+        season: Number(localStorage.getItem("kaldo:season") || 0),
+        animal: Number(localStorage.getItem("kaldo:animal") || 0)
+      };
+    } catch (e) { return { total: 0, wins: 0, season: 0, animal: 0 }; }
+  }
+  function saveStats(st) {
+    try {
+      localStorage.setItem("kaldo:total", String(st.total));
+      localStorage.setItem("kaldo:wins", String(st.wins));
+      localStorage.setItem("kaldo:season", String(st.season));
+      localStorage.setItem("kaldo:animal", String(st.animal));
+    } catch (e) {}
+  }
+  function renderStats() {
+    var st = loadStats();
+    document.getElementById("st-total").textContent = st.total;
+    document.getElementById("st-win").textContent = st.total ? Math.round((st.wins / st.total) * 100) + "%" : "0%";
+    document.getElementById("st-season").textContent = st.season;
+    document.getElementById("st-animal").textContent = st.animal;
+  }
+
+  var state = {
+    playerCount: 2,
+    deck: [],
+    grave: [],
+    hands: [],
+    names: [],
+    turn: 0,
+    phase: "draw", // draw | discard | ai | over
+    round: 1,
+    sortMode: "season", // season | animal
+    lastDrawnId: null,
+    aiTimer: null
+  };
+
+  function makeCardEl(card, opts) {
+    opts = opts || {};
+    var el = document.createElement("div");
+    el.className = "kcard s-" + card.season + (opts.extraClass ? " " + opts.extraClass : "");
+    var top = document.createElement("div");
+    top.className = "kcard-top";
+    top.textContent = card.seasonName + " " + card.animalName;
+    el.appendChild(top);
+
+    var img = document.createElement("img");
+    img.className = "kcard-img";
+    img.src = "images/" + card.animal + ".png";
+    img.alt = card.animalName;
+    el.appendChild(img);
+
+    var bot = document.createElement("div");
+    bot.className = "kcard-bot";
+    bot.textContent = card.ganji;
+    el.appendChild(bot);
+
+    if (card.isDouble) {
+      var x2 = document.createElement("span");
+      x2.className = "badge-x2";
+      x2.textContent = "×2";
+      el.appendChild(x2);
+    }
+    if (opts.isNew) {
+      var nw = document.createElement("span");
+      nw.className = "badge-new";
+      nw.textContent = "NEW";
+      el.appendChild(nw);
+    }
+    return el;
+  }
+
+  function sortHand(hand) {
+    return hand.slice().sort(function(a, b) {
+      if (state.sortMode === "season") {
+        var sd = SEASON_ORDER[a.season] - SEASON_ORDER[b.season];
+        if (sd !== 0) return sd;
+        return ANIMAL_ORDER[a.animal] - ANIMAL_ORDER[b.animal];
+      } else {
+        var ad = ANIMAL_ORDER[a.animal] - ANIMAL_ORDER[b.animal];
+        if (ad !== 0) return ad;
+        return SEASON_ORDER[a.season] - SEASON_ORDER[b.season];
+      }
+    });
+  }
+
+  function setLog(msg) {
+    document.getElementById("log-strip").textContent = msg;
+  }
+
+  function refillDeckIfNeeded() {
+    if (state.deck.length > 0) return;
+    if (state.grave.length <= 1) return;
+    var top = state.grave.pop();
+    state.deck = shuffle(state.grave);
+    state.grave = [top];
+    setLog("더미가 다 떨어져서 무덤 패를 다시 섞었어요!");
+  }
+
+  function render() {
+    // Opponents
+    var oppsEl = document.getElementById("opps");
+    oppsEl.innerHTML = "";
+    for (var p = 1; p < state.playerCount; p++) {
+      var pr = bestProgress(state.hands[p]);
+      var div = document.createElement("div");
+      div.className = "opp" + (state.turn === p && state.phase === "ai" ? " active" : "");
+      div.innerHTML = '<span class="opp-name">' + state.names[p] + '</span>' +
+        '<span class="opp-meta">' + state.hands[p].length + '장</span>';
+      oppsEl.appendChild(div);
+    }
+
+    // Status
+    var stEl = document.getElementById("status");
+    if (state.phase === "draw") {
+      stEl.innerHTML = '내 차례 · 가져오기 <span class="sub">(' + state.round + '턴)</span>';
+    } else if (state.phase === "discard") {
+      stEl.innerHTML = '버릴 카드 1장 선택 <span class="sub">(8장 → 7장)</span>';
+    } else if (state.phase === "ai") {
+      stEl.innerHTML = state.names[state.turn] + ' 차례… <span class="sub">(' + state.round + '턴)</span>';
+    } else {
+      stEl.textContent = "게임 종료";
+    }
+
+    // Deck
+    var deckBtn = document.getElementById("btn-deck");
+    document.getElementById("deck-count").textContent = state.deck.length;
+    deckBtn.classList.toggle("pickable", state.phase === "draw" && state.deck.length > 0);
+    deckBtn.disabled = !(state.phase === "draw" && state.deck.length > 0);
+
+    // Grave
+    var graveSlot = document.getElementById("grave-slot");
+    graveSlot.innerHTML = "";
+    if (state.grave.length === 0) {
+      var emp = document.createElement("div");
+      emp.className = "pile-card empty-grave";
+      emp.textContent = "비어 있음";
+      graveSlot.appendChild(emp);
+    } else {
+      var topCard = state.grave[state.grave.length - 1];
+      var canTakeGrave = state.phase === "draw";
+      var gEl = makeCardEl(topCard, { extraClass: canTakeGrave ? "pickable" : "" });
+      gEl.style.width = "100%";
+      gEl.style.maxWidth = "118px";
+      gEl.style.cursor = canTakeGrave ? "pointer" : "default";
+      if (canTakeGrave) {
+        gEl.addEventListener("click", function() { playerDraw("grave"); });
+      }
+      graveSlot.appendChild(gEl);
+    }
+
+    // Progress chips
+    var progEl = document.getElementById("progress-chips");
+    progEl.innerHTML = "";
+    var hp = bestProgress(state.hands[0]);
+    var sc = document.createElement("span");
+    sc.className = "pchip" + (hp.bestS.v >= 5 ? " hot" : "");
+    sc.textContent = SEASON_NAME[hp.bestS.k] + " " + hp.bestS.v + "/6";
+    progEl.appendChild(sc);
+    var ac = document.createElement("span");
+    ac.className = "pchip" + (hp.bestA.v >= 3 ? " hot" : "");
+    ac.textContent = hp.bestA.name + " " + hp.bestA.v + "/4";
+    progEl.appendChild(ac);
+    if (state.phase === "discard" && state.hands[0].length === 8) {
+      var canWinNow = false;
+      for (var wi = 0; wi < state.hands[0].length; wi++) {
+        var subW = state.hands[0].slice(0, wi).concat(state.hands[0].slice(wi + 1));
+        if (checkWin(subW)) { canWinNow = true; break; }
+      }
+      if (canWinNow) {
+        var wc = document.createElement("span");
+        wc.className = "pchip hot";
+        wc.textContent = "1장 버리면 승리!";
+        progEl.appendChild(wc);
+      }
+    }
+
+    // Hand
+    var handEl = document.getElementById("hand-grid");
+    handEl.innerHTML = "";
+    var sorted = sortHand(state.hands[0]);
+    for (var i = 0; i < sorted.length; i++) {
+      (function(card) {
+        var el = makeCardEl(card, {
+          extraClass: (state.phase === "discard" ? "discard-ready" : "") +
+                      (card.id === state.lastDrawnId ? " just-drawn" : ""),
+          isNew: card.id === state.lastDrawnId
+        });
+        el.addEventListener("click", function() {
+          if (state.phase === "discard") playerDiscard(card.id);
+        });
+        handEl.appendChild(el);
+      })(sorted[i]);
+    }
+  }
+
+  function finishGame(winnerIdx, winInfo) {
+    state.phase = "over";
+    clearTimeout(state.aiTimer);
+    var st = loadStats();
+    st.total += 1;
+    if (winnerIdx === 0) st.wins += 1;
+    if (winInfo.type === "season") st.season += 1;
+    if (winInfo.type === "animal") st.animal += 1;
+    saveStats(st);
+    renderStats();
+    render();
+
+    document.getElementById("win-title").textContent = winnerIdx === 0 ? "🎉 승리했어요!" : state.names[winnerIdx] + " 승리";
+    document.getElementById("win-desc").textContent = winInfo.label + " · " + state.round + "턴 만에 완성";
+    var wh = document.getElementById("win-hand");
+    wh.innerHTML = "";
+    sortHand(state.hands[winnerIdx]).forEach(function(c) {
+      wh.appendChild(makeCardEl(c));
+    });
+    document.getElementById("win-modal").classList.add("open");
+  }
+
+  function playerDraw(source) {
+    if (state.phase !== "draw") return;
+    refillDeckIfNeeded();
+    var card = source === "grave" ? state.grave.pop() : state.deck.pop();
+    if (!card) return;
+    state.hands[0].push(card);
+    state.lastDrawnId = card.id;
+    state.phase = "discard";
+    setLog((source === "grave" ? "무덤에서 " : "더미에서 ") + card.seasonName + " " + card.animalName + "(" + card.ganji + ") 가져왔어요. 버릴 1장을 눌러 주세요.");
+    render();
+  }
+
+  function playerDiscard(cardId) {
+    if (state.phase !== "discard") return;
+    var h = state.hands[0];
+    var idx = -1;
+    for (var i = 0; i < h.length; i++) if (h[i].id === cardId) { idx = i; break; }
+    if (idx < 0) return;
+    var out = h.splice(idx, 1)[0];
+    state.grave.push(out);
+    state.lastDrawnId = null;
+
+    var w = checkWin(h);
+    if (w) { finishGame(0, w); return; }
+
+    setLog(out.seasonName + " " + out.animalName + "(" + out.ganji + ") 버렸어요.");
+    nextTurn();
+  }
+
+  function nextTurn() {
+    state.turn = (state.turn + 1) % state.playerCount;
+    if (state.turn === 0) {
+      state.round += 1;
+      state.phase = "draw";
+      render();
+    } else {
+      state.phase = "ai";
+      render();
+      state.aiTimer = setTimeout(aiPlay, 420);
+    }
+  }
+
+  function aiPlay() {
+    if (state.phase !== "ai") return;
+    refillDeckIfNeeded();
+    var p = state.turn;
+    var hand = state.hands[p];
+
+    // Check if taking top grave improves hand meaningfully
+    var tookFromGrave = false;
+    var curScore = scoreHand(hand);
+    var drawn = null;
+    if (state.grave.length > 0) {
+      var cand = state.grave[state.grave.length - 1];
+      var bestAfterCand = -1;
+      var testHand = hand.concat([cand]);
+      for (var i = 0; i < testHand.length; i++) {
+        var sub = testHand.slice(0, i).concat(testHand.slice(i + 1));
+        var sc = scoreHand(sub);
+        if (sc > bestAfterCand) bestAfterCand = sc;
+      }
+      if (bestAfterCand > curScore + 6) {
+        drawn = state.grave.pop();
+        tookFromGrave = true;
+      }
+    }
+    if (!drawn) drawn = state.deck.pop();
+    if (!drawn) {
+      setLog("카드가 모두 소진되어 무승부예요.");
+      state.phase = "over";
+      render();
+      return;
+    }
+    hand.push(drawn);
+
+    // Choose best card to discard
+    var bestIdx = 0;
+    var bestSc = -1;
+    for (var j = 0; j < hand.length; j++) {
+      var sub2 = hand.slice(0, j).concat(hand.slice(j + 1));
+      var sc2 = scoreHand(sub2);
+      if (sc2 > bestSc) { bestSc = sc2; bestIdx = j; }
+    }
+    var dropped = hand.splice(bestIdx, 1)[0];
+    state.grave.push(dropped);
+
+    var w = checkWin(hand);
+    if (w) { finishGame(p, w); return; }
+
+    setLog(state.names[p] + " → " + (tookFromGrave ? "무덤 줍고 " : "뽑고 ") + dropped.seasonName + " " + dropped.animalName + "(" + dropped.ganji + ") 버림");
+    nextTurn();
+  }
+
+  function startGame() {
+    clearTimeout(state.aiTimer);
+    document.getElementById("win-modal").classList.remove("open");
+    state.deck = shuffle(buildDeck());
+    state.grave = [];
+    state.hands = [];
+    state.names = ["나"];
+    for (var i = 1; i < state.playerCount; i++) state.names.push("상대 " + i);
+    for (var p = 0; p < state.playerCount; p++) {
+      var h = [];
+      for (var k = 0; k < 7; k++) h.push(state.deck.pop());
+      state.hands.push(h);
+    }
+    state.turn = 0;
+    state.round = 1;
+    state.phase = "draw";
+    state.lastDrawnId = null;
+    setLog("새 판 시작! 더미나 무덤을 눌러 가져오세요.");
+
+    // Check rare instant win
+    var w0 = checkWin(state.hands[0]);
+    if (w0) { finishGame(0, w0); return; }
+    render();
+  }
+
+  document.getElementById("btn-deck").addEventListener("click", function() { playerDraw("deck"); });
+  document.getElementById("btn-new").addEventListener("click", startGame);
+  document.getElementById("btn-again").addEventListener("click", startGame);
+  document.getElementById("btn-close-win").addEventListener("click", function() {
+    document.getElementById("win-modal").classList.remove("open");
+  });
+  document.getElementById("btn-rules").addEventListener("click", function() {
+    document.getElementById("rules-modal").classList.add("open");
+  });
+  document.getElementById("btn-close-rules").addEventListener("click", function() {
+    document.getElementById("rules-modal").classList.remove("open");
+  });
+  function runSim(runs) {
+    var n = state.playerCount;
+    var seasonWins = 0, animalWins = 0, draws = 0, totalTurns = 0;
+    var seatWins = [];
+    for (var s = 0; s < n; s++) seatWins.push(0);
+
+    for (var r = 0; r < runs; r++) {
+      var deck = shuffle(buildDeck());
+      var grave = [];
+      var hands = [];
+      for (var p = 0; p < n; p++) {
+        var h = [];
+        for (var k = 0; k < 7; k++) h.push(deck.pop());
+        hands.push(h);
+      }
+      var turn = 0, round = 1, done = false;
+      var instant = checkWin(hands[0]);
+      if (instant) {
+        seatWins[0]++;
+        if (instant.type === "season") seasonWins++; else animalWins++;
+        totalTurns += 1;
+        done = true;
+      }
+      var guard = 0;
+      while (!done && guard < 400) {
+        guard++;
+        if (deck.length === 0 && grave.length > 1) {
+          var top = grave.pop();
+          deck = shuffle(grave);
+          grave = [top];
+        }
+        var hand = hands[turn];
+        var curScore = scoreHand(hand);
+        var drawn = null;
+        if (grave.length > 0) {
+          var cand = grave[grave.length - 1];
+          var bestAfter = -1;
+          var testH = hand.concat([cand]);
+          for (var i = 0; i < testH.length; i++) {
+            var sub = testH.slice(0, i).concat(testH.slice(i + 1));
+            var sc = scoreHand(sub);
+            if (sc > bestAfter) bestAfter = sc;
+          }
+          if (bestAfter > curScore + 6) drawn = grave.pop();
+        }
+        if (!drawn) drawn = deck.pop();
+        if (!drawn) { draws++; break; }
+        hand.push(drawn);
+        var bestIdx = 0, bestSc = -1;
+        for (var j = 0; j < hand.length; j++) {
+          var sub2 = hand.slice(0, j).concat(hand.slice(j + 1));
+          var sc2 = scoreHand(sub2);
+          if (sc2 > bestSc) { bestSc = sc2; bestIdx = j; }
+        }
+        grave.push(hand.splice(bestIdx, 1)[0]);
+        var w = checkWin(hand);
+        if (w) {
+          seatWins[turn]++;
+          if (w.type === "season") seasonWins++; else animalWins++;
+          totalTurns += round;
+          done = true;
+        }
+        turn = (turn + 1) % n;
+        if (turn === 0) round++;
+      }
+      if (!done && guard >= 400) draws++;
+    }
+
+    var decided = seasonWins + animalWins;
+    var sPct = decided ? Math.round((seasonWins / decided) * 100) : 0;
+    var aPct = decided ? (100 - sPct) : 0;
+    var avgT = decided ? (totalTurns / decided).toFixed(1) : "-";
+    var seatLines = seatWins.map(function(v, idx) {
+      return (idx + 1) + "번(" + (idx === 0 ? "선공" : "후공") + "): <b>" + v + "승</b>";
+    }).join(" · ");
+
+    document.getElementById("sim-sub").textContent = n + "인 기준 · AI 100판 자동 결과";
+    document.getElementById("sim-body").innerHTML =
+      "<b>계절 통일 승</b> " + seasonWins + "판 (" + sPct + "%)<br>" +
+      "<b>동물 통일 승</b> " + animalWins + "판 (" + aPct + "%)<br>" +
+      "<b>평균 종료 턴</b> " + avgT + "턴" + (draws ? " · 무승부 " + draws + "판" : "") + "<br><br>" +
+      seatLines;
+    document.getElementById("sim-modal").classList.add("open");
+  }
+
+  document.getElementById("btn-sim").addEventListener("click", function() { runSim(100); });
+  document.getElementById("btn-sim-rerun").addEventListener("click", function() { runSim(100); });
+  document.getElementById("btn-close-sim").addEventListener("click", function() {
+    document.getElementById("sim-modal").classList.remove("open");
+  });
+
+  document.getElementById("btn-sort").addEventListener("click", function() {
+    state.sortMode = state.sortMode === "season" ? "animal" : "season";
+    this.textContent = state.sortMode === "season" ? "계절순" : "동물순";
+    render();
+  });
+  document.querySelectorAll("#player-seg button").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll("#player-seg button").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      state.playerCount = Number(btn.getAttribute("data-n"));
+      startGame();
+    });
+  });
+
+  renderStats();
+  startGame();
+})();
+</script>
+</body>
+</html>
