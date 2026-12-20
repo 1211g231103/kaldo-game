@@ -524,10 +524,7 @@
   <div class="log-strip" id="log-strip">더미나 직전 버린 패를 눌러 가져오세요.</div>
 
   <div class="stats-bar" id="stats-bar">
-    <span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-      <span class="rank-pill" id="rank-pill">평민</span>
-      <span><b id="st-total">0</b>판 · 승률 <b id="st-win">0%</b> · <b id="st-streak">0</b>연승</span>
-    </span>
+    <span><b id="st-total">0</b>판 · 승률 <b id="st-win">0%</b> · <b id="st-streak">0</b>연승</span>
     <span style="display:flex;align-items:center;gap:5px;">
       <button type="button" class="pill-btn" id="btn-dex" style="padding:3px 8px;font-size:10.5px;">도감 <b id="st-dex">0</b>/60</button>
       <button type="button" class="pill-btn" id="btn-sim" style="padding:3px 8px;font-size:10.5px;">100판</button>
@@ -713,14 +710,6 @@
     return Math.max(sScore, aScore) + bonus + Math.min(sScore, aScore) * 0.25;
   }
 
-  function getRank(wins) {
-    if (wins >= 25) return "황제";
-    if (wins >= 12) return "정승";
-    if (wins >= 6) return "사대부";
-    if (wins >= 3) return "선비";
-    return "평민";
-  }
-
   function loadDex() {
     try {
       var raw = JSON.parse(localStorage.getItem("kaldo:dex") || "[]");
@@ -756,7 +745,6 @@
   function renderStats() {
     var st = loadStats();
     var dex = loadDex();
-    document.getElementById("rank-pill").textContent = getRank(st.wins);
     document.getElementById("st-total").textContent = st.total;
     document.getElementById("st-win").textContent = st.total ? Math.round((st.wins / st.total) * 100) + "%" : "0%";
     document.getElementById("st-streak").textContent = st.streak;
@@ -969,7 +957,6 @@
     state.phase = "over";
     clearTimeout(state.aiTimer);
     var st = loadStats();
-    var oldRank = getRank(st.wins);
     var newlyUnlocked = 0;
     st.total += 1;
     if (winnerIdx === 0) {
@@ -990,7 +977,6 @@
     } else {
       st.streak = 0;
     }
-    var newRank = getRank(st.wins);
     if (winInfo.type === "season") st.season += 1;
     if (winInfo.type === "animal") st.animal += 1;
     saveStats(st);
@@ -1001,7 +987,6 @@
     document.getElementById("win-desc").textContent = winInfo.label + " · " + state.round + "턴 만에 완성";
     var note = [];
     if (winnerIdx === 0 && newlyUnlocked > 0) note.push("도감 +" + newlyUnlocked + "장 해금!");
-    if (winnerIdx === 0 && newRank !== oldRank) note.push("등급 상승: " + oldRank + " → " + newRank);
     if (winnerIdx === 0 && st.streak >= 2) note.push(st.streak + "연승 중!");
     document.getElementById("win-new-note").textContent = note.join(" · ");
     var wh = document.getElementById("win-hand");
