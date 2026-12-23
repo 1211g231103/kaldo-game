@@ -4,25 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>찰나의 칼도방 - 60갑자를 모아라!</title>
-<meta name="description" content="60갑자와 십이지신 캐릭터로 즐기는 계절 수집 카드 게임. 같은 계절 6장 또는 같은 동물 4계절을 모아 승리하세요!">
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="찰나의 칼도방">
-<meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="찰나의 칼도방 - 60갑자를 모아라!">
-<meta property="og:description" content="60갑자와 십이지신 캐릭터로 즐기는 계절 수집 카드 게임. 같은 계절 6장 또는 같은 동물 4계절을 모아 승리하세요!">
-<meta property="og:url" content="https://1211g231103.github.io/kaldo-game/">
-<meta property="og:image" content="https://1211g231103.github.io/kaldo-game/og.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="붓글씨 刂와 붉은 낙관 칼도방 로고">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="찰나의 칼도방 - 60갑자를 모아라!">
-<meta name="twitter:description" content="60갑자와 십이지신 캐릭터로 즐기는 계절 수집 카드 게임. 같은 계절 6장 또는 같은 동물 4계절을 모아 승리하세요!">
-<meta name="twitter:image" content="https://1211g231103.github.io/kaldo-game/og.png">
-<meta name="twitter:image:alt" content="붓글씨 刂와 붉은 낙관 칼도방 로고">
 <style>
 :root {
 --bg: #f6f4ee;
@@ -251,10 +232,13 @@ margin-bottom: 6px;
 padding: 0 2px;
 }
 .progress-chips {
-display: flex;
+display: none;
 flex-wrap: wrap;
 gap: 4px;
 min-width: 0;
+}
+.progress-chips.show {
+display: flex;
 }
 .pchip {
 font-size: 11px;
@@ -396,7 +380,39 @@ margin: 10px 0 4px;
 display: flex;
 justify-content: space-between;
 }
-.dex-grid .kcard { cursor: default; }
+.dex-grid .kcard { cursor: pointer; }
+.dex-grid .kcard:active { transform: scale(0.95); }
+.card-zoom-box {
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 20px;
+padding: 18px 18px 16px;
+max-width: 300px;
+width: 86%;
+text-align: center;
+box-shadow: 0 18px 48px rgba(0,0,0,0.34);
+}
+.card-zoom-box .kcard {
+width: 210px;
+height: 278px;
+margin: 6px auto 12px;
+cursor: default;
+padding: 10px 8px;
+border-radius: 14px;
+}
+.card-zoom-box .kcard .kcard-top { font-size: 16px; }
+.card-zoom-box .kcard .kcard-bot { font-size: 18px; }
+.card-zoom-box .kcard.locked {
+filter: grayscale(1);
+opacity: 0.45;
+}
+.card-zoom-box .kcard.locked .kcard-img {
+background-image: url("images/plain_sheet.webp") !important;
+background-size: 400% 300% !important;
+}
+.card-zoom-title { font-size: 17px; font-weight: 800; color: var(--ink); margin: 0 0 3px; }
+.card-zoom-sub { font-size: 12.5px; color: var(--sub); margin: 0 0 12px; }
+.card-zoom-btns { display: flex; gap: 8px; justify-content: center; }
 .dex-grid .kcard.locked {
 filter: grayscale(1);
 opacity: 0.34;
@@ -724,6 +740,25 @@ border-color: #2e7d32;
 font-weight: 800;
 }
 </style>
+<meta name="description" content="60갑자와 십이지신 캐릭터로 즐기는 계절 수집 카드 게임. 같은 계절 6장 또는 같은 동물 4계절을 모아 승리하세요!">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="찰나의 칼도방">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="찰나의 칼도방 - 60갑자를 모아라!">
+<meta property="og:description" content="60갑자와 십이지신 캐릭터로 즐기는 계절 수집 카드 게임. 같은 계절 6장 또는 같은 동물 4계절을 모아 승리하세요!">
+<meta property="og:url" content="https://1211g231103.github.io/kaldo-game/">
+<meta property="og:image" content="https://1211g231103.github.io/kaldo-game/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="붓글씨 刂와 붉은 낙관 칼도방 로고">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="찰나의 칼도방 - 60갑자를 모아라!">
+<meta name="twitter:description" content="60갑자와 십이지신 캐릭터로 즐기는 계절 수집 카드 게임. 같은 계절 6장 또는 같은 동물 4계절을 모아 승리하세요!">
+<meta name="twitter:image" content="https://1211g231103.github.io/kaldo-game/og.png">
+<meta name="twitter:image:alt" content="붓글씨 刂와 붉은 낙관 칼도방 로고">
 </head>
 <body>
 <div class="wrap">
@@ -1024,6 +1059,54 @@ document.getElementById("st-win").textContent = st.total ? Math.round((st.wins /
 document.getElementById("st-streak").textContent = st.streak;
 document.getElementById("st-dex").textContent = dex.length;
 }
+function openCardZoom(c, isUnlocked, isJeongmi) {
+var zm = document.getElementById("card-zoom-modal");
+if (!zm) {
+zm = document.createElement("div");
+zm.id = "card-zoom-modal";
+zm.className = "modal-bg";
+zm.style.zIndex = "80";
+zm.innerHTML = '<div class="card-zoom-box"><div id="cz-slot"></div><p class="card-zoom-title" id="cz-title"></p><p class="card-zoom-sub" id="cz-sub"></p><div class="card-zoom-btns" id="cz-btns"></div></div>';
+zm.addEventListener("click", function(ev) {
+if (ev.target === zm) zm.classList.remove("open");
+});
+document.body.appendChild(zm);
+}
+var slot = document.getElementById("cz-slot");
+slot.innerHTML = "";
+var big = makeCardEl(c, { extraClass: isUnlocked ? "" : "locked" });
+if (!isUnlocked) {
+var _aIdx = ANIMAL_ORDER[c.animal];
+var _pc = (_aIdx % 4);
+var _pr = Math.floor(_aIdx / 4);
+var _imgEl = big.querySelector(".kcard-img");
+if (_imgEl) {
+_imgEl.style.backgroundPosition = (_pc / 3 * 100).toFixed(4) + "% " + (_pr / 2 * 100).toFixed(4) + "%";
+}
+}
+slot.appendChild(big);
+document.getElementById("cz-title").textContent = c.ganzhi + " · " + (c.season === "all" ? "사계절" : SEASON_NAME[c.season]) + " " + c.animalName;
+document.getElementById("cz-sub").textContent = isUnlocked ? "수집 완료" : "아직 못 모은 카드예요 (승리 시 해금)";
+var btns = document.getElementById("cz-btns");
+btns.innerHTML = "";
+if (isUnlocked && isJeongmi) {
+big.style.cursor = "pointer";
+big.addEventListener("click", function() {
+zm.classList.remove("open");
+document.getElementById("dex-modal").classList.remove("open");
+document.getElementById("egg-modal").classList.add("open");
+playReadyChime();
+});
+}
+var closeBtn = document.createElement("button");
+closeBtn.type = "button";
+closeBtn.className = "pill-btn";
+closeBtn.textContent = "닫기";
+closeBtn.addEventListener("click", function() { zm.classList.remove("open"); });
+btns.appendChild(closeBtn);
+zm.classList.add("open");
+}
+
 function openDex() {
 var all = buildDeck();
 var unlocked = {};
@@ -1055,25 +1138,10 @@ if (_imgEl) {
 _imgEl.style.backgroundPosition = (_pc / 3 * 100).toFixed(4) + "% " + (_pr / 2 * 100).toFixed(4) + "%";
 }
 }
-if (isUnlocked && isJeongmi) {
-el.style.cursor = "pointer";
-el.style.boxShadow = "0 0 0 2.5px #c8a24b, 0 4px 12px rgba(200,162,75,0.42)";
-el.setAttribute("role", "button");
-el.setAttribute("aria-label", "족자 펼치기");
-var badge = document.createElement("span");
-badge.textContent = "✦ 족자";
-badge.style.cssText = "position:absolute;top:-6px;right:-4px;background:#b13028;color:#fff;font-size:9px;font-weight:800;padding:1px 4px;border-radius:999px;pointer-events:none;z-index:2;";
-el.style.position = "relative";
-el.style.overflow = "visible";
-el.appendChild(badge);
 el.addEventListener("click", function(ev) {
 ev.stopPropagation();
-document.getElementById("dex-modal").classList.remove("open");
-var egg = document.getElementById("egg-modal");
-egg.classList.add("open");
-playReadyChime();
+openCardZoom(c, isUnlocked, isJeongmi);
 });
-}
 grid.appendChild(el);
 });
 body.appendChild(grid);
@@ -1705,6 +1773,7 @@ document.getElementById("btn-easy").addEventListener("click", function() {
 state.easyMode = !state.easyMode;
 this.classList.toggle("active", state.easyMode);
 document.getElementById("sort-btns").classList.toggle("show", state.easyMode);
+document.getElementById("progress-chips").classList.toggle("show", state.easyMode);
 showHintToast(state.easyMode
 ? "쉬운 버전 ON! 계절순/동물순으로 자동 정렬돼요."
 : "기본 버전으로 돌아왔어요.");
