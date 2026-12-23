@@ -401,6 +401,10 @@ justify-content: space-between;
 filter: grayscale(1);
 opacity: 0.34;
 }
+.dex-grid .kcard.locked .kcard-img {
+background-image: url("images/plain_sheet.webp") !important;
+background-size: 400% 300% !important;
+}
 .rank-pill {
 display: inline-flex;
 align-items: center;
@@ -683,6 +687,42 @@ transform: translateX(-50%) translateY(0);
 .hint-bump {
 animation: hintBump 0.55s ease 2;
 }
+.kcard.easy-group {
+box-shadow: 0 0 0 2px #d4822a, 0 4px 10px rgba(212,130,42,.2);
+}
+.kcard .easy-badge {
+position: absolute;
+top: 4px;
+left: 4px;
+background: rgba(212,130,42,.92);
+color: #fff;
+font-size: 9px;
+font-weight: 800;
+padding: 2px 5px;
+border-radius: 6px;
+line-height: 1.1;
+z-index: 3;
+}
+.sort-btns {
+display: none;
+gap: 6px;
+flex-shrink: 0;
+}
+.sort-btns.show {
+display: flex;
+}
+.sort-pill.active {
+background: #2e7d32;
+color: #ffffff;
+border-color: #2e7d32;
+font-weight: 800;
+}
+#btn-easy.active {
+background: #2e7d32;
+color: #ffffff;
+border-color: #2e7d32;
+font-weight: 800;
+}
 </style>
 </head>
 <body>
@@ -696,6 +736,7 @@ animation: hintBump 0.55s ease 2;
 <button type="button" data-n="4">4인</button>
 </div>
 <button type="button" class="pill-btn active" id="btn-sfx" title="효과음 켜기/끄기">🔊</button>
+<button type="button" class="pill-btn" id="btn-easy" title="쉬운 버전 (자동 정렬)">쉬운 버전</button>
 <button type="button" class="pill-btn" id="btn-rules">규칙</button>
 <button type="button" class="pill-btn accent" id="btn-new">새 게임</button>
 </div>
@@ -719,7 +760,10 @@ animation: hintBump 0.55s ease 2;
 </div>
 <div class="hand-head">
 <div class="progress-chips" id="progress-chips"></div>
-<button type="button" class="pill-btn" id="btn-sort">계절순</button>
+<div class="sort-btns" id="sort-btns">
+<button type="button" class="pill-btn sort-pill active" data-sort="season">계절순</button>
+<button type="button" class="pill-btn sort-pill" data-sort="animal">동물순</button>
+</div>
 </div>
 <div class="hand-grid" id="hand-grid"></div>
 <div class="log-strip" id="log-strip">더미나 직전 버린 패를 눌러 가져오세요.</div>
@@ -785,27 +829,49 @@ animation: hintBump 0.55s ease 2;
 </div>
 </div>
 <div class="modal-bg" id="rules-modal">
-<div class="modal">
-<h2>📜 게임 규칙</h2>
+<div class="modal" style="max-height:82vh;overflow-y:auto;text-align:left;">
+<h2 style="text-align:center;">📜 게임 규칙</h2>
 <div class="rule-box">
-<b>구성 (60장)</b><br>
-띠 12종 × 5계절(봄·여름·사계절·가을·겨울) = 60갑자
+<b>※게임 방법</b><br>
+게임은 가져오기, 버리기 방식으로 진행됩니다.<br>
+총 2가지의 승리 조건 중 1가지를 먼저 완성하는 사람이 승리합니다.
 </div>
 <div class="rule-box">
-<b>차례 진행</b><br>
-1. <b>가져오기</b>: 더미 맨 위 1장 <i>또는</i> 바로 직전 플레이어가 무덤에 버린 1장<br>
-2. <b>버리기</b>: 손패 8장 중 1장을 무덤에 앞면으로 버려 7장 유지
+<b>※게임 준비</b><br>
+가장 최근에 생일이었던 사람을 기준으로 시계방향으로 진행됩니다.<br>
+1. 60장의 카드를 잘 섞어 테이블 중앙에 엎어 카드 더미를 만듭니다.<br>
+2. 각 플레이어는 더미에서 카드를 한 장씩 가져와 총 7장의 손 패를 채우고 게임을 시작합니다.<br>
+3. 더미 옆에 카드를 버리는 ‘무덤 영역’을 만듭니다.
 </div>
 <div class="rule-box">
-<b>승리 조건 (둘 중 먼저 완성)</b><br>
-① <b>계절 통일</b>: 같은 계절(봄·여름·가을·겨울) <b>6장</b><br>
-② <b>동물 통일</b>: 같은 동물 <b>4계절</b><br>
-· <b>사계절</b> 카드는 아무 계절이나 대신할 수 있어요.<br>
-· <b>기축(소) · 무진(용) · 기미(양) · 무술(개)</b> 4장은 <b>2장 역할(★×2)</b>!
+<b>※게임 진행</b><br>
+자신의 차례가 되면 플레이어는 다음 두 가지 행동 중 하나를 반드시 수행합니다.<br><br>
+<b>1. 가져오기</b><br>
+A) 더미에서 카드 한 장 가져오기: 플레이어는 카드 더미 맨 위 카드 1장을 보이지 않게 가져옵니다.<br>
+B) 앞 플레이어가 버린 패 가져오기: 바로 직전 플레이어가 방금 무덤에 버린 카드가 자신에게 필요한 카드일 경우 공개적으로 가져옵니다.<br>
+(직전 플레이어가 버린 카드가 아닌 이전에 버려진 카드는 가져올 수 없습니다.)<br><br>
+<b>2. 버리기</b><br>
+가져오기를 마친 후 가장 필요 없는 카드 1장은 ‘무덤 영역’에 누구나 볼 수 있도록 앞면으로 버려 다시 손패를 7장으로 만듭니다.
 </div>
 <div class="rule-box">
-<b>팁</b><br>
-더미가 떨어지면 무덤을 섞어 다시 만들어요.
+<b>※승리 요건</b><br>
+<b>1) 계절 통일</b><br>
+최종 손패 7장 중 동일한 계절 6장을 모았을 경우 승리합니다.<br>
+예시: [봄 쥐, 봄 토끼, 봄 용, 봄 말, 봄 양, 봄 개] + 아무 카드 1장 = 봄 6장 확보로 승리!<br><br>
+<b>2) 동물 통일</b><br>
+최종 손패 7장 중 동일한 동물 카드로 4계절을 모았을 경우 승리합니다.<br>
+예시: [봄 용, 여름 용, 가을 용, 겨울 용] + 아무 카드 3장 = 승리!<br><br>
+<b>사계절 카드 규칙</b><br>
+동물을 모을 때 동일한 동물의 사계절 카드는 아무 계절을 대신할 수 있습니다.<br>
+예시: [봄 뱀, 여름 뱀, 가을 뱀, 사계절 뱀] + 아무 카드 3장 = 승리!<br><br>
+그 중에서도 사계절 소(기축), 사계절 용(무진), 사계절 양(기미), 사계절 개(무술) 카드는 동일한 동물의 2장 카드 역할을 합니다.<br>
+예시: [봄 소, 겨울 소, 사계절 소] + 아무 카드 4장 = 승리!
+</div>
+<div class="rule-box">
+<b>※게임 팁(Tip)</b><br>
+<b>방해하기:</b> 상대방이 특정 계절이나 동물을 모으고 있는 것이 무덤에 버리는 패를 통해 파악했다면 해당 카드를 버리지 않고 견제합니다.<br><br>
+<b>유연한 노선 변경:</b> 초반에 계절 통일을 목표로 하다가도 손패에 있는 카드 동물과 동일한 ‘사계절 카드’가 들어오면 동물 통일로 전략을 바꾸는게 유리합니다.<br><br>
+<b>더미 소진 시 처리:</b> 게임 진행 중 더미가 모두 소진됐다면 버린 카드(무덤)를 잘 섞어서 새로운 더미를 만듭니다.
 </div>
 <button type="button" class="modal-btn" id="btn-close-rules">확인</button>
 </div>
@@ -980,6 +1046,15 @@ list.forEach(function(c) {
 var isUnlocked = !!unlocked[c.id];
 var isJeongmi = (c.season === "summer" && c.animal === "sheep");
 var el = makeCardEl(c, { extraClass: isUnlocked ? "" : "locked" });
+if (!isUnlocked) {
+var _aIdx = ANIMAL_ORDER[c.animal];
+var _pc = (_aIdx % 4);
+var _pr = Math.floor(_aIdx / 4);
+var _imgEl = el.querySelector(".kcard-img");
+if (_imgEl) {
+_imgEl.style.backgroundPosition = (_pc / 3 * 100).toFixed(4) + "% " + (_pr / 2 * 100).toFixed(4) + "%";
+}
+}
 if (isUnlocked && isJeongmi) {
 el.style.cursor = "pointer";
 el.style.boxShadow = "0 0 0 2.5px #c8a24b, 0 4px 12px rgba(200,162,75,0.42)";
@@ -1105,6 +1180,7 @@ turn: 0,
 phase: "draw", // draw | discard | ai | over
 round: 1,
 sortMode: "season", // season | animal
+easyMode: false,
 lastDrawnId: null,
 aiTimer: null
 };
@@ -1143,12 +1219,25 @@ el.appendChild(nw);
 return el;
 }
 function sortHand(hand) {
+if (!state.easyMode) {
+return hand.slice();
+}
+var sCount = {};
+var aCount = {};
+hand.forEach(function(c) {
+sCount[c.season] = (sCount[c.season] || 0) + 1;
+aCount[c.animal] = (aCount[c.animal] || 0) + 1;
+});
 return hand.slice().sort(function(a, b) {
 if (state.sortMode === "season") {
+var dc = sCount[b.season] - sCount[a.season];
+if (dc !== 0) return dc;
 var sd = SEASON_ORDER[a.season] - SEASON_ORDER[b.season];
 if (sd !== 0) return sd;
 return ANIMAL_ORDER[a.animal] - ANIMAL_ORDER[b.animal];
 } else {
+var dc2 = aCount[b.animal] - aCount[a.animal];
+if (dc2 !== 0) return dc2;
 var ad = ANIMAL_ORDER[a.animal] - ANIMAL_ORDER[b.animal];
 if (ad !== 0) return ad;
 return SEASON_ORDER[a.season] - SEASON_ORDER[b.season];
@@ -1264,14 +1353,30 @@ state._wasReady = false;
 var handEl = document.getElementById("hand-grid");
 handEl.innerHTML = "";
 var sorted = sortHand(state.hands[0]);
+var eSCount = {}, eACount = {};
+if (state.easyMode) {
+for (var ei = 0; ei < sorted.length; ei++) {
+var ec = sorted[ei];
+eSCount[ec.season] = (eSCount[ec.season] || 0) + 1;
+eACount[ec.animal] = (eACount[ec.animal] || 0) + 1;
+}
+}
 for (var i = 0; i < sorted.length; i++) {
 (function(card) {
 var isDiscardable = state.phase === "discard";
+var gCount = state.easyMode ? (state.sortMode === "season" ? eSCount[card.season] : eACount[card.animal]) : 0;
 var el = makeCardEl(card, {
 extraClass: (isDiscardable ? "discard-ready" : "") +
-(card.id === state.lastDrawnId ? " just-drawn" : ""),
+(card.id === state.lastDrawnId ? " just-drawn" : "") +
+(state.easyMode && gCount >= 2 ? " easy-group" : ""),
 isNew: card.id === state.lastDrawnId
 });
+if (state.easyMode && gCount >= 2) {
+var eb = document.createElement("span");
+eb.className = "easy-badge";
+eb.textContent = (state.sortMode === "season" ? card.seasonName : card.animalName) + " " + gCount;
+el.appendChild(eb);
+}
 if (isDiscardable) {
 el.setAttribute("role", "button");
 el.setAttribute("tabindex", "0");
@@ -1596,10 +1701,23 @@ document.getElementById("btn-sim-rerun").addEventListener("click", function() { 
 document.getElementById("btn-close-sim").addEventListener("click", function() {
 document.getElementById("sim-modal").classList.remove("open");
 });
-document.getElementById("btn-sort").addEventListener("click", function() {
-state.sortMode = state.sortMode === "season" ? "animal" : "season";
-this.textContent = state.sortMode === "season" ? "계절순" : "동물순";
+document.getElementById("btn-easy").addEventListener("click", function() {
+state.easyMode = !state.easyMode;
+this.classList.toggle("active", state.easyMode);
+document.getElementById("sort-btns").classList.toggle("show", state.easyMode);
+showHintToast(state.easyMode
+? "쉬운 버전 ON! 계절순/동물순으로 자동 정렬돼요."
+: "기본 버전으로 돌아왔어요.");
 render();
+});
+document.querySelectorAll("#sort-btns .sort-pill").forEach(function(btn) {
+btn.addEventListener("click", function() {
+state.sortMode = this.dataset.sort;
+document.querySelectorAll("#sort-btns .sort-pill").forEach(function(b) {
+b.classList.toggle("active", b.dataset.sort === state.sortMode);
+});
+render();
+});
 });
 document.querySelectorAll("#player-seg button").forEach(function(btn) {
 btn.addEventListener("click", function() {
